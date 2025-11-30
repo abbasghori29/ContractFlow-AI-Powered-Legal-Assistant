@@ -1,0 +1,1998 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ContractAI Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0f0f0f;
+            color: #e5e5e5;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .container {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: #171717;
+            border-right: 1px solid #2a2a2a;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar-header {
+            padding: 16px;
+            border-bottom: 1px solid #2a2a2a;
+        }
+
+        .new-chat-btn {
+            width: 100%;
+            background: transparent;
+            color: #e5e5e5;
+            border: 1px solid #3a3a3a;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.2s ease;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        .new-chat-btn:hover {
+            background: #2a2a2a;
+        }
+
+        .new-chat-btn svg {
+            width: 18px;
+            height: 18px;
+            opacity: 0.8;
+        }
+
+        .search-container {
+            padding: 12px 16px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #2a2a2a;
+            border-radius: 8px;
+            font-size: 13px;
+            background: #0f0f0f;
+            color: #e5e5e5;
+            transition: all 0.2s ease;
+            font-family: inherit;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #4a4a4a;
+            background: #1a1a1a;
+        }
+
+        .search-input::placeholder {
+            color: #666;
+        }
+
+        .chat-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 8px;
+        }
+
+        .chat-list-label {
+            padding: 8px 12px;
+            font-size: 11px;
+            font-weight: 600;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .chat-item {
+            padding: 10px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-bottom: 2px;
+            transition: all 0.15s ease;
+            font-size: 14px;
+            color: #b3b3b3;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chat-item svg {
+            width: 16px;
+            height: 16px;
+            opacity: 0.5;
+            flex-shrink: 0;
+        }
+
+        .chat-item:hover {
+            background: #2a2a2a;
+            color: #e5e5e5;
+        }
+
+        .chat-item.active {
+            background: #2a2a2a;
+            color: #fff;
+        }
+
+        /* User profile section */
+        .sidebar-footer {
+            padding: 12px 16px;
+            border-top: 1px solid #2a2a2a;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 14px;
+            color: white;
+        }
+
+        .user-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .user-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: #e5e5e5;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .user-email {
+            font-size: 12px;
+            color: #666;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .logout-btn {
+            background: transparent;
+            border: none;
+            color: #666;
+            padding: 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .logout-btn:hover {
+            background: #2a2a2a;
+            color: #e5e5e5;
+        }
+
+        .logout-btn svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        /* Main Chat Area */
+        .chat-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: #0f0f0f;
+            position: relative;
+            min-width: 0;
+            overflow: hidden;
+        }
+
+        /* Welcome Screen */
+        .welcome-screen {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .welcome-screen.hidden {
+            display: none;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .welcome-logo {
+            width: 64px;
+            height: 64px;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 24px;
+            box-shadow: 0 8px 32px rgba(99, 102, 241, 0.3);
+        }
+
+        .welcome-logo svg {
+            width: 32px;
+            height: 32px;
+            color: white;
+        }
+
+        .welcome-title {
+            font-size: 32px;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+
+        .welcome-subtitle {
+            font-size: 16px;
+            color: #888;
+            margin-bottom: 48px;
+            text-align: center;
+            max-width: 400px;
+            line-height: 1.6;
+        }
+
+        .suggestion-cards {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            max-width: 600px;
+            width: 100%;
+            margin-bottom: 32px;
+        }
+
+        .suggestion-card {
+            background: #1a1a1a;
+            border: 1px solid #2a2a2a;
+            border-radius: 12px;
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: left;
+        }
+
+        .suggestion-card:hover {
+            background: #222;
+            border-color: #3a3a3a;
+            transform: translateY(-2px);
+        }
+
+        .suggestion-card-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #e5e5e5;
+            margin-bottom: 4px;
+        }
+
+        .suggestion-card-desc {
+            font-size: 12px;
+            color: #666;
+        }
+
+        /* Welcome Input */
+        .welcome-input-container {
+            width: 100%;
+            max-width: 700px;
+            position: relative;
+        }
+
+        .welcome-input-wrapper {
+            display: flex;
+            align-items: flex-end;
+            gap: 12px;
+            background: #1a1a1a;
+            border: 1px solid #2a2a2a;
+            border-radius: 16px;
+            padding: 12px 16px;
+            transition: all 0.2s ease;
+        }
+
+        .welcome-input-wrapper:focus-within {
+            border-color: #4a4a4a;
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+        }
+
+        .welcome-input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: #e5e5e5;
+            font-size: 15px;
+            font-family: inherit;
+            resize: none;
+            min-height: 24px;
+            max-height: 150px;
+            line-height: 1.5;
+        }
+
+        .welcome-input:focus {
+            outline: none;
+        }
+
+        .welcome-input::placeholder {
+            color: #666;
+        }
+
+        .welcome-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .welcome-attach-btn,
+        .welcome-send-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .welcome-attach-btn {
+            background: transparent;
+            color: #666;
+        }
+
+        .welcome-attach-btn:hover {
+            background: #2a2a2a;
+            color: #e5e5e5;
+        }
+
+        .welcome-send-btn {
+            background: #6366f1;
+            color: white;
+        }
+
+        .welcome-send-btn:hover {
+            background: #5558e3;
+        }
+
+        .welcome-send-btn:disabled {
+            background: #2a2a2a;
+            color: #666;
+            cursor: not-allowed;
+        }
+
+        .welcome-attach-btn svg,
+        .welcome-send-btn svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        /* Chat View */
+        .chat-view {
+            flex: 1;
+            display: none;
+            flex-direction: column;
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        .chat-view.active {
+            display: flex;
+        }
+
+        .chat-header {
+            padding: 16px 24px;
+            border-bottom: 1px solid #2a2a2a;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #0f0f0f;
+        }
+
+        .chat-header-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #e5e5e5;
+            flex: 1;
+        }
+
+        /* Messages Area */
+        .messages-container {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            min-height: 0;
+        }
+
+        .message {
+            display: flex;
+            gap: 16px;
+            max-width: 850px;
+            width: 100%;
+            margin: 0 auto;
+            animation: messageIn 0.3s ease;
+        }
+
+        @keyframes messageIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message.user {
+            flex-direction: row-reverse;
+        }
+
+        .message-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        .message.bot .message-avatar {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: white;
+        }
+
+        .message.user .message-avatar {
+            background: #2a2a2a;
+            color: #e5e5e5;
+        }
+
+        .message-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .message-bubble {
+            font-size: 15px;
+            line-height: 1.7;
+            color: #e5e5e5;
+        }
+
+        .message.user .message-bubble {
+            background: #2a2a2a;
+            padding: 12px 16px;
+            border-radius: 16px 16px 4px 16px;
+        }
+
+        /* Bot message HTML content */
+        .message.bot .message-bubble h2 {
+            font-size: 18px;
+            font-weight: 700;
+            margin: 20px 0 12px 0;
+            color: #fff;
+        }
+        
+        .message.bot .message-bubble h2:first-child {
+            margin-top: 0;
+        }
+        
+        .message.bot .message-bubble h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin: 16px 0 10px 0;
+            color: #e5e5e5;
+        }
+        
+        .message.bot .message-bubble p {
+            margin: 12px 0;
+        }
+        
+        .message.bot .message-bubble ul,
+        .message.bot .message-bubble ol {
+            margin: 12px 0;
+            padding-left: 24px;
+        }
+        
+        .message.bot .message-bubble li {
+            margin: 8px 0;
+        }
+        
+        .message.bot .message-bubble strong {
+            font-weight: 600;
+            color: #fff;
+        }
+        
+        .message.bot .message-bubble em {
+            font-style: italic;
+            color: #b3b3b3;
+        }
+
+        /* Reply indicator */
+        .reply-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 8px;
+            padding: 6px 10px;
+            background: #1a1a1a;
+            border-radius: 6px;
+            border-left: 2px solid #6366f1;
+        }
+
+        .reply-indicator-icon {
+            color: #6366f1;
+        }
+
+        .reply-indicator-icon svg {
+            width: 12px;
+            height: 12px;
+        }
+
+        .reply-indicator-text {
+            font-weight: 500;
+        }
+
+        .reply-indicator-preview {
+            color: #888;
+            font-style: italic;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            max-width: 300px;
+        }
+
+        /* Typing indicator */
+        .typing-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 16px;
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 4px;
+            align-items: center;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #666;
+            animation: typingDot 1.4s infinite ease-in-out;
+        }
+
+        .typing-dot:nth-child(1) { animation-delay: 0s; }
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typingDot {
+            0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+            30% { transform: translateY(-6px); opacity: 1; }
+        }
+
+        .message-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .action-btn {
+            background: #1a1a1a;
+            border: 1px solid #2a2a2a;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 12px;
+            color: #888;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+            font-weight: 500;
+            font-family: inherit;
+        }
+
+        .action-btn:hover {
+            background: #2a2a2a;
+            color: #e5e5e5;
+            border-color: #3a3a3a;
+        }
+
+        .action-btn svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        /* Input Area */
+        .input-container {
+            padding: 16px 24px 24px;
+            background: #0f0f0f;
+        }
+
+        .reply-preview,
+        .pdf-preview {
+            display: none;
+            background: #1a1a1a;
+            border-left: 3px solid #6366f1;
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-bottom: 12px;
+            max-width: 850px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .reply-preview.active,
+        .pdf-preview.active {
+            display: block;
+        }
+
+        .reply-preview-header,
+        .pdf-preview-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .reply-preview-label,
+        .pdf-preview-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #6366f1;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .reply-preview-label svg,
+        .pdf-preview-label svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        .reply-preview-close,
+        .pdf-preview-close {
+            background: none;
+            border: none;
+            color: #666;
+            cursor: pointer;
+            padding: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+        }
+
+        .reply-preview-close:hover,
+        .pdf-preview-close:hover {
+            background: #2a2a2a;
+            color: #e5e5e5;
+        }
+
+        .reply-preview-close svg,
+        .pdf-preview-close svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .reply-preview-content {
+            font-size: 13px;
+            color: #888;
+            line-height: 1.5;
+            max-height: 60px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+        }
+
+        .pdf-preview-content {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .pdf-preview-icon svg {
+            width: 28px;
+            height: 28px;
+            color: #6366f1;
+        }
+
+        .pdf-preview-name {
+            font-size: 14px;
+            color: #e5e5e5;
+            font-weight: 500;
+        }
+
+        .input-wrapper {
+            display: flex;
+            align-items: flex-end;
+            gap: 12px;
+            max-width: 850px;
+            margin: 0 auto;
+            background: #1a1a1a;
+            border: 1px solid #2a2a2a;
+            border-radius: 16px;
+            padding: 12px 16px;
+            transition: all 0.2s ease;
+        }
+
+        .input-wrapper:focus-within {
+            border-color: #4a4a4a;
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+        }
+
+        .attach-btn {
+            width: 36px;
+            height: 36px;
+            background: transparent;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+            color: #666;
+        }
+
+        .attach-btn:hover {
+            background: #2a2a2a;
+            color: #e5e5e5;
+        }
+
+        .attach-btn svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .input-field {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: #e5e5e5;
+            font-size: 15px;
+            font-family: inherit;
+            resize: none;
+            min-height: 24px;
+            max-height: 150px;
+            line-height: 1.5;
+        }
+
+        .input-field:focus {
+            outline: none;
+        }
+
+        .input-field::placeholder {
+            color: #666;
+        }
+
+        .send-btn {
+            width: 36px;
+            height: 36px;
+            background: #6366f1;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .send-btn:hover {
+            background: #5558e3;
+        }
+
+        .send-btn:disabled {
+            background: #2a2a2a;
+            color: #666;
+            cursor: not-allowed;
+        }
+
+        .send-btn svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #3a3a3a;
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #4a4a4a;
+        }
+
+        /* PDF message preview */
+        .pdf-message-preview {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px;
+            background: rgba(99, 102, 241, 0.1);
+            border-radius: 8px;
+        }
+
+        .pdf-message-icon svg {
+            width: 24px;
+            height: 24px;
+            color: #6366f1;
+        }
+
+        .pdf-message-name {
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        /* Empty state within chat view */
+        .empty-state {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+            gap: 12px;
+        }
+
+        .empty-state-icon svg {
+            width: 48px;
+            height: 48px;
+            opacity: 0.5;
+        }
+
+        .empty-state-text {
+            font-size: 15px;
+            color: #888;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <button class="new-chat-btn" id="newChatBtn">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    <span>New chat</span>
+                </button>
+            </div>
+            <div class="search-container">
+                <input type="text" class="search-input" id="threadSearch" placeholder="Search conversations...">
+            </div>
+            <div class="chat-list" id="chatList">
+                <div class="chat-list-label">Recent</div>
+                <!-- Threads will be loaded dynamically -->
+            </div>
+            <div class="sidebar-footer">
+                <div class="user-avatar" id="userAvatar">U</div>
+                <div class="user-info">
+                    <div class="user-name" id="userName">User</div>
+                    <div class="user-email" id="userEmail">user@email.com</div>
+                </div>
+                <button class="logout-btn" id="logoutBtn" title="Logout">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Chat Area -->
+        <div class="chat-main">
+            <!-- Welcome Screen -->
+            <div class="welcome-screen" id="welcomeScreen">
+                <div class="welcome-logo">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                        <polyline points="14 2 14 8 20 8"/>
+                        <line x1="16" y1="13" x2="8" y2="13"/>
+                        <line x1="16" y1="17" x2="8" y2="17"/>
+                        <polyline points="10 9 9 9 8 9"/>
+                    </svg>
+                </div>
+                <h1 class="welcome-title">How can I help you today?</h1>
+                <p class="welcome-subtitle">Upload a contract or describe what you need. I'll analyze risks, obligations, and provide insights.</p>
+                
+                <div class="suggestion-cards">
+                    <div class="suggestion-card" data-prompt="Analyze this employment contract for potential risks">
+                        <div class="suggestion-card-title">Analyze employment contract</div>
+                        <div class="suggestion-card-desc">Identify risks and obligations</div>
+                    </div>
+                    <div class="suggestion-card" data-prompt="Review this NDA for any concerning clauses">
+                        <div class="suggestion-card-title">Review an NDA</div>
+                        <div class="suggestion-card-desc">Check for concerning clauses</div>
+                    </div>
+                    <div class="suggestion-card" data-prompt="What should I look for in a service agreement?">
+                        <div class="suggestion-card-title">Service agreement tips</div>
+                        <div class="suggestion-card-desc">Key points to review</div>
+                    </div>
+                    <div class="suggestion-card" data-prompt="Explain common contract terms and what they mean">
+                        <div class="suggestion-card-title">Contract terminology</div>
+                        <div class="suggestion-card-desc">Understand legal terms</div>
+                    </div>
+                </div>
+
+                <div class="welcome-input-container">
+                    <!-- Welcome PDF Preview -->
+                    <div class="pdf-preview" id="welcomePdfPreview" style="max-width: 700px; margin-bottom: 12px;">
+                        <div class="pdf-preview-header">
+                            <div class="pdf-preview-label">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                                <span>PDF Attached:</span>
+                            </div>
+                            <button class="pdf-preview-close" id="cancelWelcomePdfBtn" title="Remove PDF">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                            </button>
+                        </div>
+                        <div class="pdf-preview-content">
+                            <div class="pdf-preview-icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                            </div>
+                            <div class="pdf-preview-name" id="welcomePdfPreviewName"></div>
+                        </div>
+                    </div>
+                    <div class="welcome-input-wrapper">
+                        <button class="welcome-attach-btn" id="welcomeAttachBtn" title="Attach PDF">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                        </button>
+                        <textarea class="welcome-input" id="welcomeInput" placeholder="Message ContractAI Pro..." rows="1"></textarea>
+                        <button class="welcome-send-btn" id="welcomeSendBtn" disabled>
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chat View -->
+            <div class="chat-view" id="chatView">
+                <div class="chat-header">
+                    <div class="chat-header-title" id="chatTitle">New Chat</div>
+                </div>
+
+                <div class="messages-container" id="messagesContainer">
+                <!-- Messages will be loaded dynamically -->
+            </div>
+
+            <!-- Input Area -->
+            <div class="input-container">
+                <!-- Reply Preview -->
+                <div class="reply-preview" id="replyPreview">
+                    <div class="reply-preview-header">
+                        <div class="reply-preview-label">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+                            <span>Replying to:</span>
+                        </div>
+                            <button class="reply-preview-close" id="cancelReplyBtn" title="Cancel reply">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                            </button>
+                    </div>
+                    <div class="reply-preview-content" id="replyPreviewContent"></div>
+                </div>
+                <!-- PDF Preview -->
+                <div class="pdf-preview" id="pdfPreview">
+                    <div class="pdf-preview-header">
+                        <div class="pdf-preview-label">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                            <span>PDF Attachment:</span>
+                        </div>
+                            <button class="pdf-preview-close" id="cancelPdfBtn" title="Remove PDF">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                            </button>
+                    </div>
+                        <div class="pdf-preview-content">
+                            <div class="pdf-preview-icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                            </div>
+                        <div class="pdf-preview-name" id="pdfPreviewName"></div>
+                    </div>
+                </div>
+                <div class="input-wrapper">
+                        <button class="attach-btn" id="attachBtn" title="Attach PDF">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                    </button>
+                        <textarea class="input-field" id="inputField" placeholder="Message ContractAI Pro..." rows="1"></textarea>
+                        <button class="send-btn" id="sendBtn">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                    </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // API Configuration
+        const API_BASE_URL = window.location.origin + '/api/v1';
+        
+        // Application State
+        let currentUser = null;
+        let currentThreadId = null;
+        let threads = [];
+        let isFirstMessageInThread = false;
+        let replyingToVersion = null;
+        let versions = [];
+        let pendingPdfFile = null;
+        let welcomePendingPdfFile = null;
+
+        // SVG Icons
+        const icons = {
+            bot: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/><line x1="8" y1="16" x2="8" y2="16"/><line x1="16" y1="16" x2="16" y2="16"/><circle cx="8" cy="16" r="1" fill="currentColor"/><circle cx="16" cy="16" r="1" fill="currentColor"/></svg>',
+            download: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
+            reply: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>',
+            pdf: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>',
+            attach: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>',
+            loading: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="spin"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>',
+            message: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>'
+        };
+        
+        // Initialize app
+        async function init() {
+            const token = localStorage.getItem('access_token');
+            const userStr = localStorage.getItem('user');
+            
+            if (!token || !userStr) {
+                window.location.href = '/auth';
+                return;
+            }
+            
+            currentUser = JSON.parse(userStr);
+            updateUserProfile();
+            
+            await loadThreads();
+            setupEventListeners();
+            
+            // Show welcome screen by default
+            showWelcomeScreen();
+        }
+
+        // Update user profile display
+        function updateUserProfile() {
+            if (currentUser) {
+                document.getElementById('userAvatar').textContent = currentUser.first_name.charAt(0).toUpperCase();
+                document.getElementById('userName').textContent = `${currentUser.first_name} ${currentUser.last_name}`;
+                document.getElementById('userEmail').textContent = currentUser.email;
+            }
+        }
+
+        // Show welcome screen
+        function showWelcomeScreen() {
+            document.getElementById('welcomeScreen').classList.remove('hidden');
+            document.getElementById('chatView').classList.remove('active');
+            currentThreadId = null;
+            versions = [];  // Reset versions when starting fresh
+            replyingToVersion = null;  // Clear any pending reply
+            welcomePendingPdfFile = null;  // Clear any pending PDF
+            pendingPdfFile = null;  // Clear chat view pending PDF too
+            isFirstMessageInThread = false;  // Reset first message flag
+            document.getElementById('welcomePdfPreview').classList.remove('active');  // Hide PDF preview
+            document.getElementById('pdfPreview').classList.remove('active');  // Hide chat PDF preview
+            document.getElementById('replyPreview').classList.remove('active');  // Hide reply preview
+            
+            // Clear the messages container completely
+            const messagesContainer = document.getElementById('messagesContainer');
+            messagesContainer.innerHTML = '';
+            
+            // Clear input fields
+            document.getElementById('welcomeInput').value = '';
+            document.getElementById('inputField').value = '';
+            
+            // Remove active state from all chat items
+            document.querySelectorAll('.chat-item').forEach(item => {
+                item.classList.remove('active');
+            });
+        }
+
+        // Show chat view
+        function showChatView() {
+            document.getElementById('welcomeScreen').classList.add('hidden');
+            document.getElementById('chatView').classList.add('active');
+        }
+
+        // Load all threads
+        async function loadThreads(searchQuery = '') {
+            try {
+                const token = localStorage.getItem('access_token');
+                let url = `${API_BASE_URL}/threads?user_id=${currentUser.id}`;
+                if (searchQuery && searchQuery.trim()) {
+                    url += `&search=${encodeURIComponent(searchQuery.trim())}`;
+                }
+                
+                const response = await fetch(url, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                
+                if (response.ok) {
+                    threads = await response.json();
+                    renderThreadList();
+                }
+            } catch (error) {
+                console.error('Error loading threads:', error);
+            }
+        }
+        
+        // Render thread list
+        function renderThreadList() {
+            const chatList = document.getElementById('chatList');
+            chatList.innerHTML = '<div class="chat-list-label">Recent</div>';
+            
+            threads.forEach(thread => {
+                const item = document.createElement('div');
+                item.className = 'chat-item';
+                item.dataset.threadId = thread.id;
+                if (currentThreadId && thread.id === currentThreadId) {
+                    item.classList.add('active');
+                }
+                item.innerHTML = `
+                    ${icons.message}
+                    <span>${thread.title || 'Untitled'}</span>
+                `;
+                item.addEventListener('click', () => loadThread(thread.id));
+                chatList.appendChild(item);
+            });
+        }
+        
+        // Load a specific thread
+        async function loadThread(threadId) {
+            currentThreadId = threadId;
+            hideReplyPreview();
+            hidePdfPreview();
+            
+            // Update sidebar
+            document.querySelectorAll('.chat-item').forEach(item => {
+                item.classList.remove('active');
+                if (parseInt(item.dataset.threadId) === threadId) {
+                    item.classList.add('active');
+                }
+            });
+            
+            // Update header
+            const thread = threads.find(t => t.id === threadId);
+            if (thread) {
+                document.getElementById('chatTitle').textContent = thread.title || 'New Chat';
+            }
+            
+            // Show chat view
+            showChatView();
+            
+            // Load messages
+            await loadVersions(threadId);
+        }
+        
+        // Load versions for a thread
+        async function loadVersions(threadId) {
+            try {
+                const token = localStorage.getItem('access_token');
+                const response = await fetch(`${API_BASE_URL}/threads/${threadId}/versions`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                
+                if (response.ok) {
+                    versions = await response.json();
+                    renderMessages(versions);
+                    isFirstMessageInThread = versions.length === 0;
+                }
+            } catch (error) {
+                console.error('Error loading versions:', error);
+            }
+        }
+        
+        // Render messages
+        function renderMessages(versions) {
+            const container = document.getElementById('messagesContainer');
+            container.innerHTML = '';
+            
+            if (versions.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">${icons.pdf}</div>
+                        <div class="empty-state-text">No messages yet. Start by typing or uploading a contract.</div>
+                    </div>
+                `;
+                return;
+            }
+            
+            versions.forEach(version => {
+                const userMsg = createUserMessage(version.contract_text, version.id, version.parent_version_id);
+                container.appendChild(userMsg);
+                
+                if (version.analysis) {
+                    const botMsg = createBotMessage(version.analysis, version.id);
+                    container.appendChild(botMsg);
+                }
+            });
+            
+            container.scrollTop = container.scrollHeight;
+        }
+
+        // Create user message
+        function createUserMessage(content, versionId, parentVersionId = null) {
+            const div = document.createElement('div');
+            div.className = 'message user';
+            
+            const initial = currentUser ? currentUser.first_name.charAt(0).toUpperCase() : 'U';
+            const displayContent = escapeHtml(content);
+            
+            let replyIndicator = '';
+            if (parentVersionId) {
+                const parent = versions.find(v => v.id === parentVersionId);
+                if (parent) {
+                    // Strip HTML tags for clean preview
+                    const rawPreview = parent.analysis || parent.contract_text || 'Message';
+                    const cleanPreview = stripHtmlTags(rawPreview).substring(0, 80);
+                    replyIndicator = `
+                        <div class="reply-indicator">
+                            <span class="reply-indicator-icon">${icons.reply}</span>
+                            <span class="reply-indicator-text">Replying to:</span>
+                            <span class="reply-indicator-preview">${escapeHtml(cleanPreview)}...</span>
+                        </div>
+                    `;
+                }
+            }
+            
+            div.innerHTML = `
+                <div class="message-avatar">${initial}</div>
+                <div class="message-content">
+                    ${replyIndicator}
+                    <div class="message-bubble">${displayContent}</div>
+                </div>
+            `;
+            
+            return div;
+        }
+
+        // Create bot message
+        function createBotMessage(content, versionId) {
+            const div = document.createElement('div');
+            div.className = 'message bot';
+            
+            const avatar = document.createElement('div');
+            avatar.className = 'message-avatar';
+            avatar.innerHTML = icons.bot;
+            
+            const msgContent = document.createElement('div');
+            msgContent.className = 'message-content';
+            
+            const bubble = document.createElement('div');
+            bubble.className = 'message-bubble';
+            bubble.innerHTML = decodeHtmlEntities(content);
+            
+            const actions = document.createElement('div');
+            actions.className = 'message-actions';
+            actions.innerHTML = `
+                <button class="action-btn" onclick="downloadVersion(${versionId})">
+                    ${icons.download}
+                    <span>Download</span>
+                </button>
+                <button class="action-btn" onclick="replyToVersion(${versionId})">
+                    ${icons.reply}
+                    <span>Reply</span>
+                </button>
+            `;
+            
+            msgContent.appendChild(bubble);
+            msgContent.appendChild(actions);
+            div.appendChild(avatar);
+            div.appendChild(msgContent);
+            
+            return div;
+        }
+
+        // Escape HTML
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        // Decode HTML entities
+        function decodeHtmlEntities(text) {
+            const textarea = document.createElement('textarea');
+            textarea.innerHTML = text;
+            return textarea.value;
+        }
+        
+        // Add user message immediately
+        function addUserMessageImmediately(text, parentVersionId = null) {
+            const container = document.getElementById('messagesContainer');
+            const emptyState = container.querySelector('.empty-state');
+            if (emptyState) emptyState.remove();
+            
+            const msg = createUserMessage(text, null, parentVersionId);
+            msg.id = 'temp-user-message';
+            container.appendChild(msg);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        // Remove temp user message
+        function removeTempUserMessage() {
+            const temp = document.getElementById('temp-user-message');
+            if (temp) temp.remove();
+        }
+
+        // Show typing indicator
+        function showTypingIndicator() {
+            const container = document.getElementById('messagesContainer');
+            const existing = document.getElementById('typing-indicator');
+            if (existing) existing.remove();
+            
+            const div = document.createElement('div');
+            div.className = 'message bot';
+            div.id = 'typing-indicator';
+            div.innerHTML = `
+                <div class="message-avatar">${icons.bot}</div>
+                <div class="message-content">
+                    <div class="typing-indicator">
+                        <div class="typing-dots">
+                            <div class="typing-dot"></div>
+                            <div class="typing-dot"></div>
+                            <div class="typing-dot"></div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            container.appendChild(div);
+            container.scrollTo({ top: container.scrollHeight, behavior: 'smooth' });
+        }
+
+        // Remove typing indicator
+        function removeTypingIndicator() {
+            const indicator = document.getElementById('typing-indicator');
+            if (indicator) indicator.remove();
+        }
+
+        // Add bot message
+        function addBotMessage(analysis, versionId) {
+            removeTypingIndicator();
+            const container = document.getElementById('messagesContainer');
+            const msg = createBotMessage(analysis, versionId);
+            container.appendChild(msg);
+            container.scrollTo({ top: container.scrollHeight, behavior: 'smooth' });
+        }
+
+        // Create new thread
+        async function createNewThread() {
+            showWelcomeScreen();
+        }
+
+        // Ensure thread exists
+        async function ensureThread() {
+            if (currentThreadId) return currentThreadId;
+            
+            try {
+                const token = localStorage.getItem('access_token');
+                const timestamp = new Date().toLocaleString();
+                const response = await fetch(`${API_BASE_URL}/threads/?user_id=${currentUser.id}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ title: `Chat ${timestamp}`, description: '' })
+                });
+                
+                if (response.ok) {
+                    const newThread = await response.json();
+                    threads.unshift(newThread);
+                    renderThreadList();
+                    currentThreadId = newThread.id;
+                    isFirstMessageInThread = true;
+                    versions = [];  // Reset versions for the new thread
+                    
+                    // Switch to chat view and prepare empty container
+                    showChatView();
+                    document.getElementById('chatTitle').textContent = newThread.title;
+                    
+                    // Clear the messages container completely for new thread
+                    const container = document.getElementById('messagesContainer');
+                    container.innerHTML = '';
+                    
+                    return newThread.id;
+                }
+            } catch (error) {
+                console.error('Error creating thread:', error);
+                throw error;
+            }
+        }
+        
+        // Generate thread title
+        async function generateThreadTitle(threadId, firstMessage) {
+            try {
+                const token = localStorage.getItem('access_token');
+                const response = await fetch(`${API_BASE_URL}/threads/${threadId}/generate-title`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ first_message: firstMessage.trim() })
+                });
+                
+                if (response.ok) {
+                    const updated = await response.json();
+                    const idx = threads.findIndex(t => t.id === threadId);
+                    if (idx !== -1) {
+                        threads[idx] = updated;
+                    if (currentThreadId === threadId) {
+                            document.getElementById('chatTitle').textContent = updated.title;
+                        }
+                    renderThreadList();
+                }
+                }
+            } catch (error) {
+                console.error('Error generating title:', error);
+            }
+        }
+        
+        // Send text message
+        async function sendTextMessage(text) {
+            try {
+                // Check if this is a reply
+                if (replyingToVersion) {
+                    await sendReplyMessage(text);
+                    return;
+                }
+                
+                // First ensure we have a thread (this may switch to chat view)
+                const threadId = await ensureThread();
+                const shouldGenerateTitle = isFirstMessageInThread;
+                if (shouldGenerateTitle) isFirstMessageInThread = false;
+                
+                // NOW add the user message (after view is ready)
+                addUserMessageImmediately(text);
+                
+                showTypingIndicator();
+                
+                const token = localStorage.getItem('access_token');
+                const response = await fetch(`${API_BASE_URL}/threads/${threadId}/versions`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ contract_text: text, analyze: true })
+                });
+                
+                if (response.ok) {
+                    const version = await response.json();
+                    // Add to versions array so reply works
+                    versions.push(version);
+                    
+                    removeTempUserMessage();
+                    
+                    const container = document.getElementById('messagesContainer');
+                    container.appendChild(createUserMessage(version.contract_text, version.id, version.parent_version_id));
+                    
+                    if (version.analysis) {
+                        addBotMessage(version.analysis, version.id);
+                    }
+                    
+                    if (shouldGenerateTitle) {
+                        generateThreadTitle(threadId, text.trim());
+                    }
+                } else {
+                    removeTempUserMessage();
+                    removeTypingIndicator();
+                    alert('Failed to send message');
+                }
+            } catch (error) {
+                removeTempUserMessage();
+                removeTypingIndicator();
+                console.error('Error:', error);
+            }
+        }
+
+        // Upload PDF with optional user prompt
+        async function uploadPDF(file, userPrompt = '') {
+            try {
+                // First ensure we have a thread (this may switch to chat view)
+                const threadId = await ensureThread();
+                
+                // NOW add the PDF message (after view is ready)
+                const container = document.getElementById('messagesContainer');
+                const emptyState = container.querySelector('.empty-state');
+                if (emptyState) emptyState.remove();
+                
+                const loadingMsg = document.createElement('div');
+                loadingMsg.className = 'message user';
+                loadingMsg.id = 'loading-pdf-msg';
+                const initial = currentUser ? currentUser.first_name.charAt(0).toUpperCase() : 'U';
+                const promptDisplay = userPrompt ? `<p style="margin-top: 8px; color: #e5e5e5;">${escapeHtml(userPrompt)}</p>` : '';
+                loadingMsg.innerHTML = `
+                    <div class="message-avatar">${initial}</div>
+                    <div class="message-content">
+                        <div class="message-bubble">
+                            <div class="pdf-message-preview">
+                                <div class="pdf-message-icon">${icons.pdf}</div>
+                                <div class="pdf-message-name">${escapeHtml(file.name)}</div>
+                            </div>
+                            ${promptDisplay}
+                        </div>
+                    </div>
+                `;
+                container.appendChild(loadingMsg);
+                container.scrollTop = container.scrollHeight;
+                const shouldGenerateTitle = isFirstMessageInThread;
+                if (shouldGenerateTitle) isFirstMessageInThread = false;
+                
+                showTypingIndicator();
+                
+                const token = localStorage.getItem('access_token');
+                const formData = new FormData();
+                formData.append('file', file);
+                if (userPrompt) {
+                    formData.append('user_prompt', userPrompt);
+                }
+                
+                const response = await fetch(`${API_BASE_URL}/threads/${threadId}/versions/upload?analyze=true`, {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${token}` },
+                    body: formData
+                });
+                
+                if (response.ok) {
+                    const version = await response.json();
+                    // Add to versions array so reply works
+                    versions.push(version);
+                    
+                    loadingMsg.remove();
+                    
+                    container.appendChild(createUserMessageWithPdf(file.name, version.id, version.parent_version_id, userPrompt));
+                    
+                    if (version.analysis) {
+                        addBotMessage(version.analysis, version.id);
+                    }
+                    
+                    if (shouldGenerateTitle) {
+                        generateThreadTitle(threadId, userPrompt || `Contract: ${file.name}`);
+                    }
+                } else {
+                    loadingMsg.remove();
+                    removeTypingIndicator();
+                    alert('Failed to upload PDF');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                removeTypingIndicator();
+            }
+        }
+
+        // Create user message with PDF
+        function createUserMessageWithPdf(fileName, versionId, parentVersionId = null, userPrompt = '') {
+            const div = document.createElement('div');
+            div.className = 'message user';
+            const initial = currentUser ? currentUser.first_name.charAt(0).toUpperCase() : 'U';
+            
+            let replyIndicator = '';
+            if (parentVersionId) {
+                const parent = versions.find(v => v.id === parentVersionId);
+                if (parent) {
+                    // Strip HTML tags for clean preview
+                    const rawPreview = parent.analysis || parent.contract_text || 'Message';
+                    const cleanPreview = stripHtmlTags(rawPreview).substring(0, 80);
+                    replyIndicator = `
+                        <div class="reply-indicator">
+                            <span class="reply-indicator-icon">${icons.reply}</span>
+                            <span class="reply-indicator-text">Replying to:</span>
+                            <span class="reply-indicator-preview">${escapeHtml(cleanPreview)}...</span>
+                        </div>
+                    `;
+                }
+            }
+            
+            const promptDisplay = userPrompt ? `<p style="margin-top: 8px; color: #e5e5e5;">${escapeHtml(userPrompt)}</p>` : '';
+            
+            div.innerHTML = `
+                <div class="message-avatar">${initial}</div>
+                <div class="message-content">
+                    ${replyIndicator}
+                    <div class="message-bubble">
+                        <div class="pdf-message-preview">
+                            <div class="pdf-message-icon">${icons.pdf}</div>
+                            <div class="pdf-message-name">${escapeHtml(fileName)}</div>
+                        </div>
+                        ${promptDisplay}
+                    </div>
+                </div>
+            `;
+            return div;
+        }
+        
+        // Strip HTML tags from text
+        function stripHtmlTags(html) {
+            const temp = document.createElement('div');
+            temp.innerHTML = html;
+            return temp.textContent || temp.innerText || '';
+        }
+
+        // Reply functions
+        function showReplyPreview(versionId) {
+            // Ensure numeric comparison
+            const numericVersionId = parseInt(versionId, 10);
+            const version = versions.find(v => v.id === numericVersionId);
+            
+            if (!version) {
+                console.error('Version not found for reply:', numericVersionId, 'Available:', versions.map(v => v.id));
+                return;
+            }
+            
+            replyingToVersion = numericVersionId;
+            // Strip HTML tags from content for clean preview
+            const rawContent = version.analysis || version.contract_text || 'Message';
+            const cleanContent = stripHtmlTags(rawContent).substring(0, 150);
+            
+            document.getElementById('replyPreviewContent').textContent = cleanContent + '...';
+            document.getElementById('replyPreview').classList.add('active');
+            document.getElementById('inputField').focus();
+        }
+
+        function hideReplyPreview() {
+            replyingToVersion = null;
+            document.getElementById('replyPreview').classList.remove('active');
+        }
+
+        function replyToVersion(versionId) {
+            console.log('Reply clicked for version:', versionId);
+            console.log('Available versions:', versions.map(v => v.id));
+            
+            // Ensure versionId is a number for consistent comparison
+            const numericVersionId = parseInt(versionId, 10);
+            
+            // Check if version exists in the array
+            const version = versions.find(v => v.id === numericVersionId);
+            if (!version) {
+                console.error('Version not found in versions array. Reloading versions...');
+                // Try to reload versions if the version is not found
+                if (currentThreadId) {
+                    loadVersions(currentThreadId).then(() => {
+                        showReplyPreview(numericVersionId);
+                    });
+                } else {
+                    alert('Unable to reply. Please refresh the page and try again.');
+                }
+                return;
+            }
+            
+            showReplyPreview(numericVersionId);
+        }
+
+        async function sendReplyMessage(text) {
+            if (!replyingToVersion) return false;
+            
+            // Store the version ID and hide preview immediately
+            const parentVersionId = replyingToVersion;
+            hideReplyPreview();
+            
+            try {
+                const threadId = await ensureThread();
+                addUserMessageImmediately(text, parentVersionId);  // Pass parent version for reply indicator
+                showTypingIndicator();
+                
+                const token = localStorage.getItem('access_token');
+                
+                const response = await fetch(`${API_BASE_URL}/threads/${threadId}/versions/${parentVersionId}/reply`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ new_contract_text: text, analyze: true })
+                });
+                
+                if (response.ok) {
+                    const version = await response.json();
+                    // Add to versions array so reply works on this new message too
+                    versions.push(version);
+                    
+                    removeTempUserMessage();
+                    
+                    const container = document.getElementById('messagesContainer');
+                    container.appendChild(createUserMessage(version.contract_text, version.id, version.parent_version_id));
+                    
+                    if (version.analysis) {
+                        addBotMessage(version.analysis, version.id);
+                    }
+                    
+                    return true;
+                } else {
+                    removeTempUserMessage();
+                    removeTypingIndicator();
+                    alert('Failed to send reply');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                removeTempUserMessage();
+                removeTypingIndicator();
+            }
+            
+            return true;
+        }
+
+        // PDF preview (chat view)
+        function showPdfPreview(file) {
+            pendingPdfFile = file;
+            document.getElementById('pdfPreviewName').textContent = file.name;
+            document.getElementById('pdfPreview').classList.add('active');
+        }
+
+        function hidePdfPreview() {
+            pendingPdfFile = null;
+            document.getElementById('pdfPreview').classList.remove('active');
+        }
+        
+        // PDF preview (welcome screen)
+        function showWelcomePdfPreview(file) {
+            welcomePendingPdfFile = file;
+            document.getElementById('welcomePdfPreviewName').textContent = file.name;
+            document.getElementById('welcomePdfPreview').classList.add('active');
+            // Enable send button when PDF is attached
+            document.getElementById('welcomeSendBtn').disabled = false;
+        }
+
+        function hideWelcomePdfPreview() {
+            welcomePendingPdfFile = null;
+            document.getElementById('welcomePdfPreview').classList.remove('active');
+            // Disable send button if no text
+            const welcomeInput = document.getElementById('welcomeInput');
+            document.getElementById('welcomeSendBtn').disabled = !welcomeInput.value.trim();
+        }
+        
+        // Download version
+        async function downloadVersion(versionId) {
+            try {
+                const token = localStorage.getItem('access_token');
+                const response = await fetch(`${API_BASE_URL}/threads/versions/${versionId}/download`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `contract-analysis-${versionId}.txt`;
+                    document.body.appendChild(a);
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                    a.remove();
+                }
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+        
+        // Logout
+        function logout() {
+            localStorage.removeItem('access_token');
+            localStorage.removeItem('user');
+            window.location.href = '/auth';
+        }
+        
+        // Setup event listeners
+        function setupEventListeners() {
+            // Welcome screen input
+            const welcomeInput = document.getElementById('welcomeInput');
+            const welcomeSendBtn = document.getElementById('welcomeSendBtn');
+            const welcomeAttachBtn = document.getElementById('welcomeAttachBtn');
+            
+            welcomeInput.addEventListener('input', function() {
+                this.style.height = 'auto';
+                this.style.height = Math.min(this.scrollHeight, 150) + 'px';
+                // Enable send if there's text OR a pending PDF
+                welcomeSendBtn.disabled = !this.value.trim() && !welcomePendingPdfFile;
+            });
+            
+            welcomeInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    
+                    // If there's a pending PDF, send it with the optional prompt
+                    if (welcomePendingPdfFile) {
+                        const file = welcomePendingPdfFile;
+                        const userPrompt = this.value.trim();
+                        this.value = '';
+                        this.style.height = 'auto';
+                        hideWelcomePdfPreview();
+                        welcomeSendBtn.disabled = true;
+                        uploadPDF(file, userPrompt);
+                        return;
+                    }
+                    
+                    // Otherwise send text message if there's text
+                    if (this.value.trim()) {
+                        const message = this.value.trim();
+                        this.value = '';
+                        this.style.height = 'auto';
+                        welcomeSendBtn.disabled = true;
+                        sendTextMessage(message);
+                    }
+                }
+            });
+            
+            welcomeSendBtn.addEventListener('click', function() {
+                // If there's a pending PDF, send it with the optional prompt
+                if (welcomePendingPdfFile) {
+                    const file = welcomePendingPdfFile;
+                    const userPrompt = welcomeInput.value.trim();
+                    welcomeInput.value = '';
+                    welcomeInput.style.height = 'auto';
+                    hideWelcomePdfPreview();
+                    this.disabled = true;
+                    uploadPDF(file, userPrompt);
+                    return;
+                }
+                
+                // Otherwise send text message
+                if (welcomeInput.value.trim()) {
+                    const message = welcomeInput.value.trim();
+                    welcomeInput.value = '';
+                    welcomeInput.style.height = 'auto';
+                    this.disabled = true;
+                    sendTextMessage(message);
+                }
+            });
+            
+            welcomeAttachBtn.addEventListener('click', function() {
+                const input = document.createElement('input');
+                input.type = 'file';
+                input.accept = '.pdf';
+                input.onchange = e => {
+                    if (e.target.files[0]) {
+                        // Show PDF preview on welcome screen instead of uploading immediately
+                        showWelcomePdfPreview(e.target.files[0]);
+                    }
+                };
+                input.click();
+            });
+            
+            // Suggestion cards
+            document.querySelectorAll('.suggestion-card').forEach(card => {
+                card.addEventListener('click', function() {
+                    const prompt = this.dataset.prompt;
+                    sendTextMessage(prompt);
+                });
+            });
+            
+            // Chat input
+            const inputField = document.getElementById('inputField');
+            const sendBtn = document.getElementById('sendBtn');
+            const attachBtn = document.getElementById('attachBtn');
+            
+            inputField.addEventListener('input', function() {
+                this.style.height = 'auto';
+                this.style.height = Math.min(this.scrollHeight, 150) + 'px';
+            });
+            
+            inputField.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    
+                    if (pendingPdfFile) {
+                        const file = pendingPdfFile;
+                        const userPrompt = this.value.trim();
+                        this.value = '';
+                        this.style.height = 'auto';
+                        hidePdfPreview();
+                        uploadPDF(file, userPrompt);
+                        return;
+                    }
+                    
+                    if (this.value.trim()) {
+                        const message = this.value.trim();
+                        this.value = '';
+                        this.style.height = 'auto';
+                        sendTextMessage(message);
+                    }
+                }
+            });
+            
+            sendBtn.addEventListener('click', function() {
+                if (pendingPdfFile) {
+                    const file = pendingPdfFile;
+                    const userPrompt = inputField.value.trim();
+                    inputField.value = '';
+                    inputField.style.height = 'auto';
+                    hidePdfPreview();
+                    uploadPDF(file, userPrompt);
+                    return;
+                }
+                
+                if (inputField.value.trim()) {
+                    const message = inputField.value.trim();
+                    inputField.value = '';
+                    inputField.style.height = 'auto';
+                    sendTextMessage(message);
+                }
+            });
+            
+            attachBtn.addEventListener('click', function() {
+                const input = document.createElement('input');
+                input.type = 'file';
+                input.accept = '.pdf';
+                input.onchange = e => {
+                    if (e.target.files[0]) showPdfPreview(e.target.files[0]);
+                };
+                input.click();
+            });
+            
+            // Other buttons
+            document.getElementById('newChatBtn').addEventListener('click', createNewThread);
+            document.getElementById('logoutBtn').addEventListener('click', logout);
+            document.getElementById('cancelReplyBtn').addEventListener('click', hideReplyPreview);
+            document.getElementById('cancelPdfBtn').addEventListener('click', hidePdfPreview);
+            document.getElementById('cancelWelcomePdfBtn').addEventListener('click', hideWelcomePdfPreview);
+            
+            // Search
+            let searchTimeout;
+            document.getElementById('threadSearch').addEventListener('input', function(e) {
+                clearTimeout(searchTimeout);
+                searchTimeout = setTimeout(() => loadThreads(e.target.value), 300);
+            });
+        }
+
+        // Global functions
+        window.downloadVersion = downloadVersion;
+        window.replyToVersion = replyToVersion;
+        
+        // Initialize
+        init();
+    </script>
+</body>
+</html>
